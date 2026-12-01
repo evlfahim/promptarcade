@@ -6,6 +6,7 @@ export interface UIHandlers {
   onSubmit: (text: string) => void;
   onNextWave: () => void;
   onRestart: () => void;
+  onShare: () => void;
 }
 
 /** DOM/canvas shell for PromptArcade. Pure rendering; logic lives in core. */
@@ -31,6 +32,8 @@ export class UI {
   private overlayTitle!: HTMLElement;
   private overlayBody!: HTMLElement;
   private overlayBtn!: HTMLButtonElement;
+  private shareBtn!: HTMLButtonElement;
+  private highScoresList!: HTMLElement;
 
   constructor(root: HTMLElement, handlers: UIHandlers) {
     this.root = root;
@@ -79,6 +82,11 @@ export class UI {
           <h2 id="overlay-title">PROMPTARCADE</h2>
           <p id="overlay-body"></p>
           <button class="big-btn" id="overlay-btn">START</button>
+          <button class="share-btn" id="share-btn" style="display:none">COPY RUN SUMMARY</button>
+        </div>
+        <div class="panel high-scores">
+          <h2>High Scores</h2>
+          <ol id="high-scores-list"></ol>
         </div>
       </div>
     `;
@@ -108,6 +116,8 @@ export class UI {
     this.overlayTitle = q('#overlay-title');
     this.overlayBody = q('#overlay-body');
     this.overlayBtn = q('#overlay-btn');
+    this.shareBtn = q<HTMLButtonElement>('#share-btn');
+    this.highScoresList = q<HTMLElement>('#high-scores-list');
 
     const form = q<HTMLFormElement>('#prompt-form');
     form.addEventListener('submit', (e) => {
@@ -117,6 +127,7 @@ export class UI {
       this.handlers.onSubmit(text);
     });
     this.overlayBtn.addEventListener('click', () => this.handleOverlayClick());
+    this.shareBtn.addEventListener('click', () => this.handlers.onShare());
   }
 
   private handleOverlayClick(): void {
@@ -127,6 +138,27 @@ export class UI {
   }
 
   private lastPhase: string = 'menu';
+  private highScores: { id: string; score: number; waveIndex: number; bestCombo: number; date: string }[] = [];
+
+  setHighScores(list: { id: string; score: number; waveIndex: number; bestCombo: number; date: string }[]): void {
+    this.highScores = list;
+    this.renderHighScores();
+  }
+
+  private renderHighScores(): void {
+    this.highScoresList.innerHTML = '';
+    if (this.highScores.length === 0) {
+      const li = document.createElement('li');
+      li.textContent = 'No runs yet.';
+      this.highScoresList.appendChild(li);
+      return;
+    }
+    this.highScores.forEach((e, i) => {
+      const li = document.createElement('li');
+      li.textContent = `#${i + 1} ${e.score} pts · wave ${e.waveIndex + 1} · combo x${e.bestCombo} · ${e.date.slice(0, 10)}`;
+      this.highScoresList.appendChild(li);
+    });
+  }
 
   update(state: GameState): void {
     this.lastPhase = state.phase;
@@ -183,6 +215,11 @@ export class UI {
     this.input.disabled = !playing;
     this.submitBtn.disabled = !playing;
     if (playing) this.input.focus();
+
+    this.shareBtn.style.display = state.phase === 'game-over' ? 'inline-block' : 'none';
+    if (state.phase === 'game-over') this.shareBtn.textContent = 'COPY RUN SUMMARY';
+
+    this.renderHighScores();
 
     if (state.phase === 'menu') {
       this.overlay.style.display = 'flex';

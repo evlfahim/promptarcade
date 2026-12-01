@@ -294,3 +294,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 
 .hp-low { color: var(--crt-red) !important; text-shadow: 0 0 6px rgba(255,68,68,0.7) !important; }
+
+.high-scores { margin: 0 16px 12px; }
+.high-scores ol { list-style: none; padding: 0; margin: 0; font-size: 12px; color: #7dff9a; }
+.high-scores li { padding: 2px 0; border-bottom: 1px dashed #1a5c2a; }
+.share-btn { background: transparent; color: #7dff9a; border: 1px solid #1a5c2a; padding: 8px 14px; font-family: inherit; cursor: pointer; margin-top: 10px; border-radius: 4px; }
+.share-btn:hover { background: #0d1f10; }
