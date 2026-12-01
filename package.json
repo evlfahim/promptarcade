@@ -4,7 +4,7 @@
   "description": "PromptArcade: a browser arcade where you survive by writing prompts",
   "main": "index.js",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:watch": "vitest",

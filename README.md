@@ -11,6 +11,10 @@ npm run dev
 
 Then open the printed local URL (default `http://localhost:5173`).
 
+If the dev server refuses to start, the wrapper prints a hint:
+- **Another Vite dev process for this project** — stop it, or run `npm run dev -- --bypass-lock`, or pick a free port with `npm run dev -- --port 5174`.
+- **Port already in use** — run `npm run dev -- --port <free-port>` (e.g. `--port 5174`) or stop the process holding the port.
+
 ## How to test
 
 ```bash

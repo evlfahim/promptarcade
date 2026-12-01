@@ -41,4 +41,4 @@ Core logic lives in src/core/ (prompt scoring, wave generator, game state machin
 - [x] 12. Wire nextIntent into the SUBMIT_PROMPT/wave-clear flow so enemy intents rotate each turn and the context panel reflects live state
 - [x] 13. Consume avatar energy each turn (e.g., spend it on attacks/dodges or drain it on debuff intents) so the meter means something
 - [x] 14. Increase enemy damage or lower HP/attack thresholds so weak prompts threaten the avatar and strong prompts (>=70) actually trigger the attack path
-- [ ] 15. Surface a clearer error/hint when the Vite lock or port is held (e.g., suggest --bypass-lock or a free port)
+- [x] 15. Surface a clearer error/hint when the Vite lock or port is held (e.g., suggest --bypass-lock or a free port)
