@@ -38,7 +38,7 @@ Core logic lives in src/core/ (prompt scoring, wave generator, game state machin
 - [x] 9. Add keyboard-first controls, pause, and game-over/restart flow
 - [x] 10. Run full test suite and production build; verify dev server boots and game is playable
 - [x] 11. Write README: how to run (npm install && npm run dev), how to test, how to build, and how to turn the core into a plugin
-- [ ] 12. Wire nextIntent into the SUBMIT_PROMPT/wave-clear flow so enemy intents rotate each turn and the context panel reflects live state
+- [x] 12. Wire nextIntent into the SUBMIT_PROMPT/wave-clear flow so enemy intents rotate each turn and the context panel reflects live state
 - [ ] 13. Consume avatar energy each turn (e.g., spend it on attacks/dodges or drain it on debuff intents) so the meter means something
 - [ ] 14. Increase enemy damage or lower HP/attack thresholds so weak prompts threaten the avatar and strong prompts (>=70) actually trigger the attack path
 - [ ] 15. Surface a clearer error/hint when the Vite lock or port is held (e.g., suggest --bypass-lock or a free port)

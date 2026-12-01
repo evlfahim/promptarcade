@@ -1,4 +1,5 @@
 import type { GameState, GameEvent, PromptScore, Wave } from './types';
+import { nextIntent } from './waves';
 
 export const MAX_AVATAR_HP = 100;
 export const MAX_ENERGY = 100;
@@ -72,6 +73,9 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
 
   // Enemy retaliation: living enemies with attack intent deal chip damage on weak turns only.
   // (Already handled above; here we just record the state.)
+
+  // Rotate intents for living enemies so the context panel reflects live state.
+  enemies = enemies.map((e) => (e.hp > 0 ? nextIntent(e, turn) : e));
 
   const living = enemies.filter((e) => e.hp > 0);
   const bestCombo = Math.max(state.bestCombo, combo);

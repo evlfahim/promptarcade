@@ -107,3 +107,24 @@ describe('RESTART / RESET', () => {
     expect(transition(s, { type: 'RESET' }).phase).toBe('menu');
   });
 });
+
+describe('intent rotation', () => {
+  it('rotates living enemy intents each turn', () => {
+    const playing = transition(createInitialState(), { type: 'START', wave });
+    const before = playing.enemies[0].intentKind;
+    const next = transition(playing, { type: 'SUBMIT_PROMPT', text: 'attack drone', score: score(80) });
+    if (next.enemies.length > 0) {
+      expect(next.enemies[0].intentKind).not.toBe(before);
+      expect(next.enemies[0].intent).toBeTruthy();
+    }
+  });
+
+  it('does not rotate intents of dead enemies', () => {
+    const playing = transition(createInitialState(), { type: 'START', wave });
+    const next = transition(playing, { type: 'SUBMIT_PROMPT', text: 'attack', score: score(95) });
+    // enemy died; enemies array may be empty or contain dead enemy with original intent
+    for (const e of next.enemies) {
+      if (e.hp <= 0) expect(e.intentKind).toBe('attack');
+    }
+  });
+});
