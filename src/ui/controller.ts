@@ -1,8 +1,9 @@
-import { createInitialState, transition, scorePromptForState, generateWave } from '../core';
+import { createInitialState, transition, scorePromptForStateWithFallback, generateWave } from '../core';
 import type { GameState } from '../core';
 import { formatRunSummary } from '../core/scores';
 import { UI } from './app';
 import { loadHighScores, recordRun } from './storage';
+import { getLlmEndpoint } from './llm';
 
 export interface GameController {
   getState: () => GameState;
@@ -15,6 +16,17 @@ export function createGame(root: HTMLElement): GameController {
   let state: GameState = createInitialState();
   let lastSummary: string | null = null;
   let recordedForTurn = -1;
+  let pendingSubmit = false;
+
+  function finishSubmit(): void {
+    if (state.phase === 'game-over' && recordedForTurn !== state.turn) {
+      const { list } = recordRun(state);
+      ui.setHighScores(list);
+      lastSummary = formatRunSummary({ score: state.score, waveIndex: state.waveIndex, turn: state.turn, bestCombo: state.bestCombo, prompts: state.history.length, avgScore: state.history.length ? Math.round(state.history.reduce((s, r) => s + r.score.total, 0) / state.history.length) : 0, date: new Date().toISOString() });
+      recordedForTurn = state.turn;
+    }
+    ui.update(state);
+  }
 
   const ui = new UI(root, {
     onStart: () => {
@@ -24,16 +36,16 @@ export function createGame(root: HTMLElement): GameController {
       ui.update(state);
     },
     onSubmit: (text) => {
-      if (state.phase !== 'playing') return;
-      const score = scorePromptForState(text, state);
-      state = transition(state, { type: 'SUBMIT_PROMPT', text, score });
-      if (state.phase === 'game-over' && recordedForTurn !== state.turn) {
-        const { list } = recordRun(state);
-        ui.setHighScores(list);
-        lastSummary = formatRunSummary({ score: state.score, waveIndex: state.waveIndex, turn: state.turn, bestCombo: state.bestCombo, prompts: state.history.length, avgScore: state.history.length ? Math.round(state.history.reduce((s, r) => s + r.score.total, 0) / state.history.length) : 0, date: new Date().toISOString() });
-        recordedForTurn = state.turn;
-      }
-      ui.update(state);
+      if (state.phase !== 'playing' || pendingSubmit) return;
+      pendingSubmit = true;
+      const endpoint = getLlmEndpoint();
+      void scorePromptForStateWithFallback(text, state, endpoint ? { endpoint } : undefined).then(({ score, source }) => {
+        pendingSubmit = false;
+        if (state.phase !== 'playing') return;
+        state = transition(state, { type: 'SUBMIT_PROMPT', text, score });
+        ui.setScoringSource(source);
+        finishSubmit();
+      });
     },
     onNextWave: () => {
       state = transition(state, { type: 'NEXT_WAVE', wave: generateWave(state.waveIndex + 1) });

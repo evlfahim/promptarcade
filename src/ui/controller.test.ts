@@ -11,10 +11,11 @@ function setup() {
 function clickOverlay() {
   (document.querySelector('#overlay-btn') as HTMLButtonElement).click();
 }
-function submit(text: string) {
+async function submit(text: string) {
   const input = document.querySelector('#prompt-input') as HTMLInputElement;
   input.value = text;
   (document.querySelector('#prompt-form') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  await new Promise((r) => setTimeout(r, 0));
 }
 
 describe('UI <-> core integration', () => {
@@ -28,10 +29,10 @@ describe('UI <-> core integration', () => {
     expect(g.getState().enemies.length).toBeGreaterThan(0);
   });
 
-  it('submits a prompt, scores it, and updates HUD', () => {
+  it('submits a prompt, scores it, and updates HUD', async () => {
     const g = setup();
     clickOverlay();
-    submit('Attack the Sentry Drone with a focused strike');
+    await submit('Attack the Sentry Drone with a focused strike');
     const s = g.getState();
     expect(s.turn).toBe(1);
     expect(s.lastScore).not.toBeNull();
@@ -40,12 +41,12 @@ describe('UI <-> core integration', () => {
     expect(document.querySelector('#hud-score')!.textContent).toBe(String(s.score));
   });
 
-  it('clears a wave and advances on NEXT WAVE', () => {
+  it('clears a wave and advances on NEXT WAVE', async () => {
     const g = setup();
     clickOverlay();
     // strong prompts until wave cleared (bounded)
     for (let i = 0; i < 30 && g.getState().phase === 'playing'; i++) {
-      submit('Attack the Sentry Drone with a focused strike');
+      await submit('Attack the Sentry Drone with a focused strike');
     }
     const s = g.getState();
     expect(['wave-clear', 'game-over']).toContain(s.phase);
@@ -56,11 +57,11 @@ describe('UI <-> core integration', () => {
     }
   });
 
-  it('restarts after game over', () => {
+  it('restarts after game over', async () => {
     const g = setup();
     clickOverlay();
     for (let i = 0; i < 60 && g.getState().phase === 'playing'; i++) {
-      submit('go');
+      await submit('go');
     }
     if (g.getState().phase === 'game-over') {
       clickOverlay();

@@ -34,7 +34,7 @@ Core logic lives in src/core/ (prompt scoring, wave generator, game state machin
 - [x] 5. Build canvas UI shell (src/ui): HUD, prompt input, context panel, score breakdown, CRT styling
 - [x] 6. Wire UI to core: prompt submission -> score -> enemy resolution -> state transition, with integration test
 - [x] 7. Add localStorage high scores and shareable run summary export
-- [ ] 8. Add optional LLM backend adapter (fetch to local endpoint) behind a config flag, with fallback to local scorer
+- [x] 8. Add optional LLM backend adapter (fetch to local endpoint) behind a config flag, with fallback to local scorer
 - [ ] 9. Add keyboard-first controls, pause, and game-over/restart flow
 - [ ] 10. Run full test suite and production build; verify dev server boots and game is playable
 - [ ] 11. Write README: how to run (npm install && npm run dev), how to test, how to build, and how to turn the core into a plugin

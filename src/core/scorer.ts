@@ -28,7 +28,7 @@ function words(text: string): string[] {
 }
 
 export interface ScoringContext {
-  enemies: { name: string; kind: string; intent: string; intentKind: string; hp: number }[];
+  enemies: { name: string; kind: string; intent: string; intentKind: string; hp: number; maxHp?: number }[];
   avatar: { hp: number; maxHp: number; energy: number };
   history: { text: string }[];
   difficulty: string;

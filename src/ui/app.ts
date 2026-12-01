@@ -21,6 +21,7 @@ export class UI {
   private hudWave!: HTMLElement;
   private hudTurn!: HTMLElement;
   private hudCombo!: HTMLElement;
+  private hudScorer!: HTMLElement;
   private hpBar!: HTMLElement;
   private hpText!: HTMLElement;
   private energyBar!: HTMLElement;
@@ -53,6 +54,7 @@ export class UI {
           <div class="hud-cell"><div class="label">Wave</div><div class="value amber" id="hud-wave">-</div></div>
           <div class="hud-cell"><div class="label">Turn</div><div class="value cyan" id="hud-turn">0</div></div>
           <div class="hud-cell"><div class="label">Combo</div><div class="value" id="hud-combo">0</div></div>
+          <div class="hud-cell"><div class="label">Scorer</div><div class="value" id="hud-scorer">local</div></div>
         </div>
         <div class="stage-wrap"><canvas id="stage" width="960" height="300"></canvas></div>
         <div class="main-grid">
@@ -105,6 +107,7 @@ export class UI {
     this.hudWave = q('#hud-wave');
     this.hudTurn = q('#hud-turn');
     this.hudCombo = q('#hud-combo');
+    this.hudScorer = q('#hud-scorer');
     this.hpBar = q('#hp-bar');
     this.hpText = q('#hp-text');
     this.energyBar = q('#energy-bar');
@@ -143,6 +146,10 @@ export class UI {
   setHighScores(list: { id: string; score: number; waveIndex: number; bestCombo: number; date: string }[]): void {
     this.highScores = list;
     this.renderHighScores();
+  }
+
+  setScoringSource(source: 'llm' | 'local'): void {
+    if (this.hudScorer) this.hudScorer.textContent = source;
   }
 
   private renderHighScores(): void {
