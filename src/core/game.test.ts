@@ -128,3 +128,28 @@ describe('intent rotation', () => {
     }
   });
 });
+
+describe('energy consumption', () => {
+  it('strong attack spends energy', () => {
+    const playing = transition(createInitialState(), { type: 'START', wave });
+    const before = playing.avatar.energy;
+    const next = transition(playing, { type: 'SUBMIT_PROMPT', text: 'attack drone', score: score(80) });
+    // attack costs 15, regen +4, debuff drain 0 (attack intent) => net -11
+    expect(next.avatar.energy).toBeLessThan(before);
+  });
+
+  it('debuff intent drains energy', () => {
+    const w: Wave = { index: 0, difficulty: 'easy', enemies: [{ kind: 'wisp', name: 'Wisp', hp: 30, maxHp: 30, intent: 'draining your energy', intentKind: 'debuff' }] };
+    const playing = transition(createInitialState(), { type: 'START', wave: w });
+    const before = playing.avatar.energy;
+    const next = transition(playing, { type: 'SUBMIT_PROMPT', text: 'x', score: score(20) });
+    expect(next.avatar.energy).toBeLessThan(before);
+  });
+
+  it('dodge path fails when energy is too low', () => {
+    const playing = transition(createInitialState(), { type: 'START', wave });
+    const low = { ...playing, avatar: { ...playing.avatar, energy: 2 } };
+    const next = transition(low, { type: 'SUBMIT_PROMPT', text: 'x', score: score(50) });
+    expect(next.avatar.hp).toBeLessThan(low.avatar.hp);
+  });
+});

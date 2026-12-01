@@ -43,22 +43,47 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
   let scoreGain = 0;
   let enemyAction = '';
 
+  // Debuff intents drain energy each turn.
+  const debuffCount = enemies.filter((e) => e.hp > 0 && e.intentKind === 'debuff').length;
+  if (debuffCount > 0) {
+    const drain = debuffCount * 12;
+    avatar.energy = Math.max(0, avatar.energy - drain);
+  }
+
   if (score.total >= 70) {
-    // Strong prompt: attack the first living enemy.
+    // Strong prompt: attack the first living enemy. Costs energy.
     const target = enemies.find((e) => e.hp > 0);
     if (target) {
-      const dmg = Math.round(8 + score.total / 4);
+      const cost = 15;
+      const affordable = avatar.energy >= cost;
+      if (affordable) avatar.energy -= cost;
+      else avatar.energy = 0;
+      const full = 8 + score.total / 4;
+      const dmg = Math.round(affordable ? full : full / 2);
       target.hp = Math.max(0, target.hp - dmg);
-      enemyAction = `You hit ${target.name} for ${dmg}.`;
+      enemyAction = affordable
+        ? `You hit ${target.name} for ${dmg}.`
+        : `Low energy — you stagger-hit ${target.name} for ${dmg}.`;
       scoreGain = 50 + Math.round(score.total);
-      combo += 1;
+      if (affordable) combo += 1;
     }
   } else if (score.total >= 40) {
-    // Decent prompt: dodge, small energy gain.
-    avatar.energy = Math.min(MAX_ENERGY, avatar.energy + 10);
-    enemyAction = 'You dodge the enemy attack.';
-    scoreGain = 20 + Math.round(score.total / 2);
-    combo = 0;
+    // Decent prompt: dodge. Costs energy; fails if too low.
+    const cost = 5;
+    if (avatar.energy >= cost) {
+      avatar.energy -= cost;
+      enemyAction = 'You dodge the enemy attack.';
+      scoreGain = 20 + Math.round(score.total / 2);
+      combo = 0;
+    } else {
+      avatar.energy = 0;
+      const attacker = enemies.find((e) => e.hp > 0);
+      const dmg = attacker ? (attacker.intentKind === 'attack' ? 12 : 7) : 7;
+      avatar.hp = Math.max(0, avatar.hp - dmg);
+      enemyAction = `Exhausted — you fail to dodge and take ${dmg}.`;
+      scoreGain = Math.round(score.total / 4);
+      combo = 0;
+    }
   } else {
     // Weak prompt: take damage from the first living enemy.
     const attacker = enemies.find((e) => e.hp > 0);
@@ -76,6 +101,9 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
 
   // Rotate intents for living enemies so the context panel reflects live state.
   enemies = enemies.map((e) => (e.hp > 0 ? nextIntent(e, turn) : e));
+
+  // Small energy regen each turn so the meter is sustainable.
+  avatar.energy = Math.min(MAX_ENERGY, avatar.energy + 4);
 
   const living = enemies.filter((e) => e.hp > 0);
   const bestCombo = Math.max(state.bestCombo, combo);
@@ -118,7 +146,7 @@ export function transition(state: GameState, event: GameEvent): GameState {
     case 'NEXT_WAVE': {
       if (state.phase !== 'wave-clear') return state;
       const wave = event.wave;
-      const healed = { ...state.avatar, hp: Math.min(state.avatar.maxHp, state.avatar.hp + 15) };
+      const healed = { ...state.avatar, hp: Math.min(state.avatar.maxHp, state.avatar.hp + 15), energy: Math.min(MAX_ENERGY, state.avatar.energy + 25) };
       return startWave({ ...state, avatar: healed, combo: 0 }, wave);
     }
     case 'RESTART': {
