@@ -31,7 +31,7 @@ Core logic lives in src/core/ (prompt scoring, wave generator, game state machin
 - [x] 2. Write core types and game state machine in src/core (states: menu, playing, wave-clear, game-over) with unit tests
 - [x] 3. Implement deterministic prompt scorer in src/core (specificity, context-awareness, actionability heuristics) with unit tests
 - [x] 4. Implement wave generator and enemy intent system in src/core with unit tests
-- [ ] 5. Build canvas UI shell (src/ui): HUD, prompt input, context panel, score breakdown, CRT styling
+- [x] 5. Build canvas UI shell (src/ui): HUD, prompt input, context panel, score breakdown, CRT styling
 - [ ] 6. Wire UI to core: prompt submission -> score -> enemy resolution -> state transition, with integration test
 - [ ] 7. Add localStorage high scores and shareable run summary export
 - [ ] 8. Add optional LLM backend adapter (fetch to local endpoint) behind a config flag, with fallback to local scorer
