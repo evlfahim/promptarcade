@@ -70,3 +70,49 @@ describe('UI <-> core integration', () => {
     }
   });
 });
+
+describe('keyboard controls', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  function key(k: string) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  }
+
+  it('toggles pause with P and resumes with Escape', () => {
+    setup();
+    clickOverlay();
+    key('p');
+    expect((document.querySelector('#pause-overlay') as HTMLElement).style.display).toBe('flex');
+    key('Escape');
+    expect((document.querySelector('#pause-overlay') as HTMLElement).style.display).toBe('none');
+  });
+
+  it('pauses with Space when input not focused and resumes with Enter', () => {
+    setup();
+    clickOverlay();
+    (document.activeElement as HTMLElement)?.blur?.();
+    key(' ');
+    expect((document.querySelector('#pause-overlay') as HTMLElement).style.display).toBe('flex');
+    key('Enter');
+    expect((document.querySelector('#pause-overlay') as HTMLElement).style.display).toBe('none');
+  });
+
+  it('Enter triggers overlay action in menu', () => {
+    const g = setup();
+    key('Enter');
+    expect(g.getState().phase).toBe('playing');
+  });
+
+  it('R restarts from game-over', async () => {
+    const g = setup();
+    clickOverlay();
+    for (let i = 0; i < 80 && g.getState().phase === 'playing'; i++) {
+      await submit('go');
+    }
+    if (g.getState().phase === 'game-over') {
+      key('r');
+      expect(g.getState().phase).toBe('playing');
+      expect(g.getState().turn).toBe(0);
+    }
+  });
+});

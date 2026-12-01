@@ -300,3 +300,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .high-scores li { padding: 2px 0; border-bottom: 1px dashed #1a5c2a; }
 .share-btn { background: transparent; color: #7dff9a; border: 1px solid #1a5c2a; padding: 8px 14px; font-family: inherit; cursor: pointer; margin-top: 10px; border-radius: 4px; }
 .share-btn:hover { background: #0d1f10; }
+
+.pause-overlay { z-index: 70; background: rgba(5,10,5,0.75); }
+.pause-overlay h2 { color: var(--crt-cyan); text-shadow: 0 0 14px rgba(51,255,255,0.9); }
+.key-hint { font-size: 10px; color: #4a8a5a; text-align: center; padding: 4px 0 0; letter-spacing: 0.08em; }

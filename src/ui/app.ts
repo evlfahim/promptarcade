@@ -35,6 +35,7 @@ export class UI {
   private overlayBtn!: HTMLButtonElement;
   private shareBtn!: HTMLButtonElement;
   private highScoresList!: HTMLElement;
+  private pauseOverlay!: HTMLDivElement;
 
   constructor(root: HTMLElement, handlers: UIHandlers) {
     this.root = root;
@@ -79,7 +80,12 @@ export class UI {
             <button type="submit" id="submit-btn">Send</button>
           </form>
         </div>
+        <div class="key-hint">ENTER submit · P/Esc pause · Enter/Space confirm overlay · R restart</div>
         <div class="log-line" id="log-line"></div>
+        <div class="overlay pause-overlay" id="pause-overlay" style="display:none">
+          <h2>PAUSED</h2>
+          <p>Press P or Esc to resume</p>
+        </div>
         <div class="overlay" id="overlay">
           <h2 id="overlay-title">PROMPTARCADE</h2>
           <p id="overlay-body"></p>
@@ -121,6 +127,7 @@ export class UI {
     this.overlayBtn = q('#overlay-btn');
     this.shareBtn = q<HTMLButtonElement>('#share-btn');
     this.highScoresList = q<HTMLElement>('#high-scores-list');
+    this.pauseOverlay = q<HTMLDivElement>('#pause-overlay');
 
     const form = q<HTMLFormElement>('#prompt-form');
     form.addEventListener('submit', (e) => {
@@ -133,7 +140,7 @@ export class UI {
     this.shareBtn.addEventListener('click', () => this.handlers.onShare());
   }
 
-  private handleOverlayClick(): void {
+  handleOverlayClick(): void {
     const phase = this.lastPhase;
     if (phase === 'menu') this.handlers.onStart();
     else if (phase === 'wave-clear') this.handlers.onNextWave();
@@ -141,11 +148,21 @@ export class UI {
   }
 
   private lastPhase: string = 'menu';
+  private paused = false;
+
+  get inputElement(): HTMLInputElement { return this.input; }
   private highScores: { id: string; score: number; waveIndex: number; bestCombo: number; date: string }[] = [];
 
   setHighScores(list: { id: string; score: number; waveIndex: number; bestCombo: number; date: string }[]): void {
     this.highScores = list;
     this.renderHighScores();
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.pauseOverlay.style.display = paused ? 'flex' : 'none';
+    this.input.disabled = paused || this.lastPhase !== 'playing';
+    this.submitBtn.disabled = paused || this.lastPhase !== 'playing';
   }
 
   setScoringSource(source: 'llm' | 'local'): void {
@@ -218,7 +235,7 @@ export class UI {
     drawScene(this.canvas, state);
 
     // overlay + input state
-    const playing = state.phase === 'playing';
+    const playing = state.phase === 'playing' && !this.paused;
     this.input.disabled = !playing;
     this.submitBtn.disabled = !playing;
     if (playing) this.input.focus();
