@@ -1,8 +1,35 @@
 # PromptArcade
 
-A browser arcade where you survive by writing prompts. The quality and context of each prompt determines whether your avatar dodges, attacks, or heals — prompt-crafting is the core mechanic.
+A browser arcade where you survive by writing prompts — the quality and context of each prompt decides whether your avatar dodges, attacks, or heals, making prompt-crafting the core mechanic.
 
-## How to run
+## Screenshots
+
+_No screenshots yet — see `docs/screenshots/`._
+
+## Why PromptArcade?
+
+Most arcade games test reflexes; PromptArcade tests prompt-crafting. Every turn you type a command, and a deterministic scorer grades it on **specificity**, **context-awareness**, and **actionability** — the score drives your avatar's outcome.
+
+| Project | Prompt mechanic | Offline-first | Plugin-ready core |
+| --- | --- | --- | --- |
+| crisp-game-lib | ❌ generic arcade | ✅ | ❌ |
+| pod-arcade | ❌ streaming retro games | ❌ | ❌ |
+| hotspot-arcade | ❌ party games | ✅ | ❌ |
+| browser-games | ❌ classic recreations | ✅ | ❌ |
+| **PromptArcade** | ✅ prompt-driven combat | ✅ (local scorer, optional LLM) | ✅ pure `src/core/` |
+
+## Features
+
+- **Prompt-driven combat** — type a command each turn; scored on specificity, context, and constraints.
+- **Context meter** — avatar state, enemy intents, and history shown as context that feeds prompt scoring.
+- **Difficulty tiers** — `idle → easy → hard → nightmare` waves with escalating enemy intent.
+- **Scoring feedback loop** — every prompt gets a breakdown (specificity / context / actionability) plus a short rationale.
+- **Offline-first** — deterministic local scorer, no API key required; optional local LLM backend behind a config flag.
+- **High scores** — persisted in `localStorage`, with a shareable run summary on game-over.
+- **Retro CRT-styled canvas UI** — keyboard-first controls (`Enter` submit, `P`/`Esc` pause, `R` restart).
+- **Plugin architecture** — pure core engine (`src/core/`) separate from the DOM/canvas shell (`src/ui/`).
+
+## Install and run
 
 ```bash
 npm install
@@ -15,14 +42,14 @@ If the dev server refuses to start, the wrapper prints a hint:
 - **Another Vite dev process for this project** — stop it, or run `npm run dev -- --bypass-lock`, or pick a free port with `npm run dev -- --port 5174`.
 - **Port already in use** — run `npm run dev -- --port <free-port>` (e.g. `--port 5174`) or stop the process holding the port.
 
-## How to test
+## Tests
 
 ```bash
 npm test          # run the full suite once (vitest)
 npm run test:watch
 ```
 
-## How to build
+## Build
 
 ```bash
 npm run build     # tsc --noEmit + vite build → dist/
@@ -31,7 +58,7 @@ npm run preview   # serve the production build locally
 
 ## How to play
 
-- Type a command each turn and press Enter (or click SUBMIT).
+- Type a command each turn and press Enter (or click Send).
 - Your prompt is scored on **specificity**, **context-awareness**, and **actionability**; the total drives your avatar's outcome.
 - Watch the context panel: avatar state, enemy intents, and recent history feed the score.
 - Waves escalate through `idle → easy → hard → nightmare`. Survive as long as you can.
