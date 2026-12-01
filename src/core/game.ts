@@ -1,7 +1,7 @@
 import type { GameState, GameEvent, PromptScore, Wave } from './types';
 import { nextIntent } from './waves';
 
-export const MAX_AVATAR_HP = 100;
+export const MAX_AVATAR_HP = 60;
 export const MAX_ENERGY = 100;
 
 export function createInitialState(): GameState {
@@ -50,7 +50,7 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
     avatar.energy = Math.max(0, avatar.energy - drain);
   }
 
-  if (score.total >= 70) {
+  if (score.total >= 60) {
     // Strong prompt: attack the first living enemy. Costs energy.
     const target = enemies.find((e) => e.hp > 0);
     if (target) {
@@ -58,7 +58,7 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
       const affordable = avatar.energy >= cost;
       if (affordable) avatar.energy -= cost;
       else avatar.energy = 0;
-      const full = 8 + score.total / 4;
+      const full = 10 + score.total / 3;
       const dmg = Math.round(affordable ? full : full / 2);
       target.hp = Math.max(0, target.hp - dmg);
       enemyAction = affordable
@@ -78,7 +78,7 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
     } else {
       avatar.energy = 0;
       const attacker = enemies.find((e) => e.hp > 0);
-      const dmg = attacker ? (attacker.intentKind === 'attack' ? 12 : 7) : 7;
+      const dmg = attacker ? (attacker.intentKind === 'attack' ? 16 : 10) : 10;
       avatar.hp = Math.max(0, avatar.hp - dmg);
       enemyAction = `Exhausted — you fail to dodge and take ${dmg}.`;
       scoreGain = Math.round(score.total / 4);
@@ -88,7 +88,7 @@ export function resolveTurn(state: GameState, score: PromptScore): GameState {
     // Weak prompt: take damage from the first living enemy.
     const attacker = enemies.find((e) => e.hp > 0);
     if (attacker) {
-      const dmg = attacker.intentKind === 'attack' ? 14 : 9;
+      const dmg = attacker.intentKind === 'attack' ? 18 : 12;
       avatar.hp = Math.max(0, avatar.hp - dmg);
       enemyAction = `${attacker.name} hits you for ${dmg}.`;
     }

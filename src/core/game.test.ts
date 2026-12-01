@@ -42,7 +42,9 @@ describe('SUBMIT_PROMPT', () => {
   it('strong prompt damages enemy and increments combo', () => {
     const playing = transition(createInitialState(), { type: 'START', wave });
     const next = transition(playing, { type: 'SUBMIT_PROMPT', text: 'attack drone', score: score(80) });
-    expect(next.enemies[0].hp).toBeLessThan(30);
+    // enemy may die outright (enemies array emptied); otherwise it must be damaged
+    if (next.enemies.length > 0) expect(next.enemies[0].hp).toBeLessThan(30);
+    else expect(next.phase).toBe('wave-clear');
     expect(next.combo).toBe(1);
     expect(next.lastPrompt).toBe('attack drone');
     expect(next.history).toHaveLength(1);
