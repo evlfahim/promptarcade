@@ -37,4 +37,4 @@ Core logic lives in src/core/ (prompt scoring, wave generator, game state machin
 - [x] 8. Add optional LLM backend adapter (fetch to local endpoint) behind a config flag, with fallback to local scorer
 - [x] 9. Add keyboard-first controls, pause, and game-over/restart flow
 - [x] 10. Run full test suite and production build; verify dev server boots and game is playable
-- [ ] 11. Write README: how to run (npm install && npm run dev), how to test, how to build, and how to turn the core into a plugin
+- [x] 11. Write README: how to run (npm install && npm run dev), how to test, how to build, and how to turn the core into a plugin
