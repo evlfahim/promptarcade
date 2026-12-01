@@ -28,7 +28,7 @@ Core logic lives in src/core/ (prompt scoring, wave generator, game state machin
 
 ## Steps
 - [x] 1. Scaffold project: npm init, install Vite + TypeScript + Vitest, add npm scripts (dev, build, test)
-- [ ] 2. Write core types and game state machine in src/core (states: menu, playing, wave-clear, game-over) with unit tests
+- [x] 2. Write core types and game state machine in src/core (states: menu, playing, wave-clear, game-over) with unit tests
 - [ ] 3. Implement deterministic prompt scorer in src/core (specificity, context-awareness, actionability heuristics) with unit tests
 - [ ] 4. Implement wave generator and enemy intent system in src/core with unit tests
 - [ ] 5. Build canvas UI shell (src/ui): HUD, prompt input, context panel, score breakdown, CRT styling
