@@ -27,7 +27,7 @@ TypeScript + Vite + vanilla Canvas/DOM (no paid services, no backend required; o
 Core logic lives in src/core/ (prompt scoring, wave generator, game state machine) with zero DOM imports; the browser shell in src/ui/ consumes it. Wrap as a plugin by importing the core package and providing a UI adapter (e.g., a Tauri/Electron shell, a Discord bot, or an MCP-style tool) that renders state and forwards prompts.
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, install Vite + TypeScript + Vitest, add npm scripts (dev, build, test)
+- [x] 1. Scaffold project: npm init, install Vite + TypeScript + Vitest, add npm scripts (dev, build, test)
 - [ ] 2. Write core types and game state machine in src/core (states: menu, playing, wave-clear, game-over) with unit tests
 - [ ] 3. Implement deterministic prompt scorer in src/core (specificity, context-awareness, actionability heuristics) with unit tests
 - [ ] 4. Implement wave generator and enemy intent system in src/core with unit tests
